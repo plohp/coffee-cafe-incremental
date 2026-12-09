@@ -1,0 +1,105 @@
+name: Build & Release Android ARM64 APK
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to attach the APK to"
+        required: true
+        default: "v0.1.0"
+        type: string
+
+permissions:
+  contents: write
+
+env:
+  GODOT_VERSION: "4.7.2-stable"
+  GODOT_TEMPLATE_DIR: "4.7.2.stable"
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install Godot 4.7.2 and Android export templates
+        run: |
+          mkdir -p "$HOME/.local/bin" "$HOME/.local/share/godot/export_templates/${GODOT_TEMPLATE_DIR}" /tmp/godot-dl
+          curl -fsSL "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip" \
+            -o /tmp/godot-dl/godot.zip
+          unzip -q /tmp/godot-dl/godot.zip -d /tmp/godot-dl/bin
+          mv "/tmp/godot-dl/bin/Godot_v${GODOT_VERSION}_linux.x86_64" "$HOME/.local/bin/godot4"
+          chmod +x "$HOME/.local/bin/godot4"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+          curl -fsSL "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz" \
+            -o /tmp/godot-dl/templates.tpz
+          unzip -q -j /tmp/godot-dl/templates.tpz \
+            "templates/android_debug.apk" \
+            "templates/android_release.apk" \
+            "templates/version.txt" \
+            -d "$HOME/.local/share/godot/export_templates/${GODOT_TEMPLATE_DIR}"
+          rm -rf /tmp/godot-dl
+
+      - name: Configure Android debug keystore and Godot editor settings
+        run: |
+          mkdir -p "$HOME/.android" "$HOME/.config/godot"
+          if [ ! -f "$HOME/.android/debug.keystore" ]; then
+            keytool -genkey -v \
+              -keystore "$HOME/.android/debug.keystore" \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+          ANDROID_SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          cat > "$HOME/.config/godot/editor_settings-4.7.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/debug_keystore = "$HOME/.android/debug.keystore"
+          export/android/debug_keystore_pass = "android"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/android_sdk_path = "$ANDROID_SDK"
+          EOF
+
+      - name: Import project and run headless tests
+        run: |
+          godot4 --headless --path . --import
+          godot4 --headless --path . --quit-after 3
+          godot4 --headless --path . --script res://tests/test_game_state.gd
+
+      - name: Export Android ARM64 APK
+        run: |
+          mkdir -p build
+          godot4 --headless --path . --export-debug "Android ARM64" build/coffee-cafe-incremental-arm64.apk
+          ls -lh build/coffee-cafe-incremental-arm64.apk
+          ANDROID_SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          APKSIGNER="$(find "$ANDROID_SDK/build-tools" -name apksigner | sort -V | tail -n 1)"
+          "$APKSIGNER" verify --print-certs build/coffee-cafe-incremental-arm64.apk
+
+      - name: Upload APK to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release create "$RELEASE_TAG" \
+              --title "Coffee Cafe Incremental ${RELEASE_TAG}" \
+              --notes "Automated Android ARM64 APK build."
+          fi
+          gh release upload "$RELEASE_TAG" build/coffee-cafe-incremental-arm64.apk --clobber
