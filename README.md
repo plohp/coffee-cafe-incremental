@@ -1,39 +1,28 @@
-# Coffee Cafe Incremental
+# Coffee Cafe Incremental (Godot 4 Vertical Slice)
 
-A cozy **Godot 4** incremental game vertical slice built for **Android (ARM64)** with native touch support.
+A cozy active incremental cafe game inspired by *Bookstore Incremental*, built in **Godot 4.3+ (GDScript)** with zero external asset dependencies so you can open and play immediately.
 
-## Vertical Slice Features
+## How to Run
+1. Open **Godot 4.3+** (standard GDScript version).
+2. Click **Import** and select `project.godot`.
+3. Press **F5** (Play).
 
-- **Touch-First Active Brewing**: Tap anywhere on the cafe counter (supports multi-touch on Android and mouse clicks on desktop) to brew coffee with animated squash-and-stretch cup feedback, rising steam wisps, tap ripples, and floating `+$` popups.
-- **Barista Flow Combo**: Rapid tapping builds the Flow meter up to **2.5x** tap value.
-- **Customer Order Tickets**: Short-term cup goals with instant bonus tip rewards.
-- **Cafe Upgrades (`1x` / `10x` / `MAX`)**: Burr Grinder, Auto Dripper, Barista Apprentice, Dual-Boiler Machine, Pastry Display Case, and Micro Roastery.
-- **Unlockable Coffee Menu**: Progress from *House Drip* to *Double Espresso*, *Caramel Latte*, *Matcha Oat Cortado*, and *Nitro Cold Brew*.
-- **Golden Roast Prestige**: Reset a run once you reach `$2.50K` earned to roast Golden Beans (`+20%` permanent global revenue per bean).
-- **Persistent Saves & Offline Earnings**: Auto-saves to `user://coffee_cafe_save.json` (and on Android pause/focus-out) with up to 4 hours of offline cafe income.
+## Gameplay Loop
+- **Hover over Brewers** (Drip Brewer, Espresso Bar, Matcha Whisk) to brew drinks onto the **Pickup Counter**.
+- **Customers** walk in, pick up their desired drink from the counter, and line up at the **Cash Register**.
+- **Hover over the Cash Register** to ring up guests and earn cash (`+$` / `LATTE ART CRIT!`).
+- Press **`Tab`** (or click **Skill Tree**) to open the pannable branching Skill Tree:
+  - Unlock **Espresso Bar** (Caramel Latte) & **Matcha Whisk** (Matcha Latte)
+  - Hire **Junior Baristas** & **Cashiers** for passive automation
+  - Upgrade **Barista Focus**, **Single-Origin Beans**, **Latte Art Mastery**, **Wider Pickup Counter**, **Cozy Plants & Lo-Fi**, and **Local Coffee Bloggers** (2x paying Critics)
+- **Dynamic Weather** cycles automatically between *Sunny Morning*, *Cozy Rain* (+30% drink value), and *Morning Rush* (1.75x customer flow).
+- Progress auto-saves to `user://cafe_incremental_save.json` every 15 seconds and on every upgrade purchase.
 
 ## Project Structure
-
-- `project.godot` — Godot 4.7 portrait mobile configuration (`720x1280`, `GL Compatibility`, Android touch settings).
-- `scenes/main.tscn` — Main portrait UI scene.
-- `scripts/game_state.gd` — Autoloaded economy, recipe, upgrade, customer order, prestige, and persistence engine.
-- `scripts/cafe_stage.gd` — Custom-drawn interactive touch brew station.
-- `scripts/main.gd` — Mobile-friendly responsive UI with Android safe-area padding.
-- `tests/test_game_state.gd` — Headless GDScript unit test suite.
-- `export_presets.cfg` — Android ARM64 (`arm64-v8a`) APK export preset.
-
-## Running Headless Tests
-
-```bash
-godot4 --headless --script res://tests/test_game_state.gd
-```
-
-## Building the Android ARM64 APK
-
-1. Ensure Godot 4.7.2 export templates and Android SDK (`ANDROID_HOME`) are configured.
-2. Export the APK:
-
-```bash
-mkdir -p build
-godot4 --headless --export-debug "Android ARM64" build/coffee-cafe-incremental-arm64.apk
-```
+- `scripts/autoload/game_state.gd` — Economy, upgrade registry, stat formulas, weather cycle, and JSON save/load.
+- `scripts/data/menu_item_data.gd` & `upgrade_data.gd` — Data-driven `Resource` definitions.
+- `scripts/entities/station.gd` — Reusable hover-boosted Brewer / Register station.
+- `scripts/entities/pickup_counter.gd` — Visual drink stock & capacity display.
+- `scripts/entities/customer.gd` — Customer state machine, speech bubbles, and Critics.
+- `scripts/ui/skill_tree_panel.gd` — Pannable branching skill tree UI.
+- `scripts/main.gd` & `scenes/main.tscn` — Cafe floor orchestrator and HUD.

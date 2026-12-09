@@ -1,37 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#4A2C1D"/>
-      <stop offset="100%" stop-color="#2B170E"/>
-    </linearGradient>
-    <linearGradient id="cup" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#FFF7EC"/>
-      <stop offset="100%" stop-color="#EBD5BC"/>
-    </linearGradient>
-    <linearGradient id="crema" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#C98743"/>
-      <stop offset="50%" stop-color="#F2B84B"/>
-      <stop offset="100%" stop-color="#B87333"/>
-    </linearGradient>
-  </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <!-- Steam wisps -->
-  <path d="M188 158 C176 126, 212 114, 198 84" fill="none" stroke="#F8E7D2" stroke-width="14" stroke-linecap="round" opacity="0.85"/>
-  <path d="M256 146 C244 108, 282 96, 266 62" fill="none" stroke="#F2B84B" stroke-width="16" stroke-linecap="round" opacity="0.92"/>
-  <path d="M324 158 C312 126, 348 114, 334 84" fill="none" stroke="#F8E7D2" stroke-width="14" stroke-linecap="round" opacity="0.85"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <rect width="256" height="256" rx="48" fill="#3b261d"/>
+  <rect x="16" y="16" width="224" height="224" rx="36" fill="none" stroke="#c89b62" stroke-width="6"/>
+  <!-- Steam -->
+  <path d="M96 74 Q88 58 98 44" fill="none" stroke="#f5ead8" stroke-width="8" stroke-linecap="round"/>
+  <path d="M128 68 Q120 50 130 36" fill="none" stroke="#f5ead8" stroke-width="8" stroke-linecap="round"/>
+  <path d="M160 74 Q152 58 162 44" fill="none" stroke="#f5ead8" stroke-width="8" stroke-linecap="round"/>
+  <!-- Cup Handle -->
+  <path d="M178 112 C210 112 210 162 178 162" fill="none" stroke="#f5ead8" stroke-width="16" stroke-linecap="round"/>
+  <!-- Cup Body -->
+  <path d="M68 98 H184 V156 C184 186 160 202 126 202 C92 202 68 186 68 156 Z" fill="#f5ead8"/>
+  <!-- Coffee Band -->
+  <rect x="76" y="114" width="100" height="28" rx="6" fill="#7c4a2b"/>
   <!-- Saucer -->
-  <ellipse cx="256" cy="396" rx="154" ry="30" fill="#D9B99B"/>
-  <ellipse cx="256" cy="390" rx="126" ry="20" fill="#B58E6D"/>
-  <!-- Cup handle -->
-  <path d="M352 246 C414 246, 414 336, 344 338" fill="none" stroke="#FFF7EC" stroke-width="26" stroke-linecap="round"/>
-  <!-- Cup body -->
-  <path d="M140 210 L372 210 L348 352 C342 384, 306 396, 256 396 C206 396, 170 384, 164 352 Z" fill="url(#cup)"/>
-  <!-- Coffee sleeve / band -->
-  <path d="M152 266 L360 266 L352 322 L160 322 Z" fill="#8C5332"/>
-  <!-- Coffee bean emblem on sleeve -->
-  <ellipse cx="256" cy="294" rx="22" ry="15" transform="rotate(-24 256 294)" fill="#F2B84B"/>
-  <path d="M242 299 C252 292, 260 296, 270 289" fill="none" stroke="#4A2C1D" stroke-width="4" stroke-linecap="round"/>
-  <!-- Rim & crema -->
-  <ellipse cx="256" cy="210" rx="116" ry="26" fill="#FFFDF9"/>
-  <ellipse cx="256" cy="210" rx="98" ry="18" fill="url(#crema)"/>
+  <rect x="52" y="204" width="148" height="14" rx="7" fill="#d9a86c"/>
 </svg>

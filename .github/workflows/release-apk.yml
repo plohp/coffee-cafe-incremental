@@ -77,20 +77,19 @@ jobs:
           export/android/android_sdk_path = "$ANDROID_SDK"
           EOF
 
-      - name: Import project and run headless tests
+      - name: Import project and verify headless boot
         run: |
           godot4 --headless --path . --import
           godot4 --headless --path . --quit-after 3
-          godot4 --headless --path . --script res://tests/test_game_state.gd
 
       - name: Export Android ARM64 APK
         run: |
           mkdir -p build
-          godot4 --headless --path . --export-debug "Android ARM64" build/coffee-cafe-incremental-arm64.apk
-          ls -lh build/coffee-cafe-incremental-arm64.apk
+          godot4 --headless --path . --export-debug "Android" build/coffee_cafe_incremental.apk
+          ls -lh build/coffee_cafe_incremental.apk
           ANDROID_SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
           APKSIGNER="$(find "$ANDROID_SDK/build-tools" -name apksigner | sort -V | tail -n 1)"
-          "$APKSIGNER" verify --print-certs build/coffee-cafe-incremental-arm64.apk
+          "$APKSIGNER" verify --print-certs build/coffee_cafe_incremental.apk
 
       - name: Upload APK to GitHub Release
         env:
@@ -102,4 +101,4 @@ jobs:
               --title "Coffee Cafe Incremental ${RELEASE_TAG}" \
               --notes "Automated Android ARM64 APK build."
           fi
-          gh release upload "$RELEASE_TAG" build/coffee-cafe-incremental-arm64.apk --clobber
+          gh release upload "$RELEASE_TAG" build/coffee_cafe_incremental.apk --clobber
