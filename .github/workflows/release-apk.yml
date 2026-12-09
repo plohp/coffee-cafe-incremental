@@ -1,4 +1,4 @@
-name: Build & Release Android ARM64 APK
+name: Build & Release Android APK + Windows EXE
 
 on:
   push:
@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to attach the APK to"
+        description: "Release tag to attach the builds to"
         required: true
-        default: "v0.1.0"
+        default: "v0.2.0"
         type: string
 
 permissions:
@@ -32,7 +32,7 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Install Godot 4.7.2 and Android export templates
+      - name: Install Godot 4.7.2 and Android/Windows export templates
         run: |
           mkdir -p "$HOME/.local/bin" "$HOME/.local/share/godot/export_templates/${GODOT_TEMPLATE_DIR}" /tmp/godot-dl
           curl -fsSL "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip" \
@@ -47,6 +47,8 @@ jobs:
           unzip -q -j /tmp/godot-dl/templates.tpz \
             "templates/android_debug.apk" \
             "templates/android_release.apk" \
+            "templates/windows_release_x86_64.exe" \
+            "templates/windows_debug_x86_64.exe" \
             "templates/version.txt" \
             -d "$HOME/.local/share/godot/export_templates/${GODOT_TEMPLATE_DIR}"
           rm -rf /tmp/godot-dl
@@ -91,7 +93,14 @@ jobs:
           APKSIGNER="$(find "$ANDROID_SDK/build-tools" -name apksigner | sort -V | tail -n 1)"
           "$APKSIGNER" verify --print-certs build/coffee_cafe_incremental.apk
 
-      - name: Upload APK to GitHub Release
+      - name: Export Windows x86_64 Executable
+        run: |
+          mkdir -p build
+          godot4 --headless --path . --export-release "Windows Desktop" build/coffee_cafe_incremental.exe
+          zip -j -9 build/coffee_cafe_incremental_windows_x86_64.zip build/coffee_cafe_incremental.exe
+          ls -lh build/coffee_cafe_incremental.exe build/coffee_cafe_incremental_windows_x86_64.zip
+
+      - name: Upload builds to GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
@@ -99,6 +108,9 @@ jobs:
           if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release create "$RELEASE_TAG" \
               --title "Coffee Cafe Incremental ${RELEASE_TAG}" \
-              --notes "Automated Android ARM64 APK build."
+              --notes "Automated Android ARM64 APK and Windows x86_64 builds."
           fi
-          gh release upload "$RELEASE_TAG" build/coffee_cafe_incremental.apk --clobber
+          gh release upload "$RELEASE_TAG" \
+            build/coffee_cafe_incremental.apk \
+            build/coffee_cafe_incremental_windows_x86_64.zip \
+            --clobber
