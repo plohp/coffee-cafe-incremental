@@ -148,7 +148,7 @@ func _build_hud() -> void:
 
 	# Top bar
 	var top_panel := PanelContainer.new()
-	top_panel.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	top_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	top_panel.custom_minimum_size = Vector2(0, 56)
 	var top_style := StyleBoxFlat.new()
 	top_style.bg_color = Color(0.16, 0.11, 0.09, 0.95)
@@ -200,7 +200,7 @@ func _build_hud() -> void:
 
 	# Bottom hint bar
 	_hint_label = Label.new()
-	_hint_label.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_hint_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	_hint_label.offset_top = -34
 	_hint_label.offset_bottom = -8
 	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

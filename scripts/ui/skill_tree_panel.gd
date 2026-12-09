@@ -19,7 +19,7 @@ var _detail_meta: Label
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_build_ui()
 
@@ -31,7 +31,9 @@ func _ready() -> void:
 
 func open_tree() -> void:
 	visible = true
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_refresh_all_nodes()
+	_layout_nodes()
 	_canvas.queue_redraw()
 
 
@@ -44,20 +46,20 @@ func close_tree() -> void:
 func _build_ui() -> void:
 	# Dimmed background
 	var bg := ColorRect.new()
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bg.color = Color(0.11, 0.08, 0.07, 0.95)
 	add_child(bg)
 
 	# Interactive pannable canvas for lines + nodes
 	_canvas = Control.new()
-	_canvas.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_canvas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_canvas.clip_contents = true
 	_canvas.draw.connect(_on_canvas_draw)
 	_canvas.gui_input.connect(_on_canvas_gui_input)
 	add_child(_canvas)
 
 	_nodes_layer = Control.new()
-	_nodes_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_nodes_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_nodes_layer.mouse_filter = Control.MOUSE_FILTER_PASS
 	_canvas.add_child(_nodes_layer)
 
@@ -75,7 +77,7 @@ func _build_ui() -> void:
 
 	# Top header bar
 	var header := PanelContainer.new()
-	header.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	header.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	header.custom_minimum_size = Vector2(0, 56)
 	var header_style := StyleBoxFlat.new()
 	header_style.bg_color = Color(0.18, 0.13, 0.11, 0.96)
@@ -119,7 +121,7 @@ func _build_ui() -> void:
 
 	# Bottom info bar
 	var footer := PanelContainer.new()
-	footer.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	footer.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	footer.offset_top = -78
 	var footer_style := StyleBoxFlat.new()
 	footer_style.bg_color = Color(0.18, 0.13, 0.11, 0.96)
